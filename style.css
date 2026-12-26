@@ -91,7 +91,7 @@ p { margin: 0 0 16px; }
 .about { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: start; }
 .about p { color: #d6deeb; }
 .facts-head { display: flex; align-items: center; gap: 16px; padding-bottom: 20px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
-.facts-head img { border-radius: 16px; }
+.facts-head img { flex-shrink: 0; }
 .facts-head strong { display: block; font: 900 16px/1.2 var(--head); }
 .facts-head span { font: italic 500 14px/1.4 var(--body); color: var(--dim); }
 .facts dl { margin: 0; }
@@ -105,6 +105,7 @@ p { margin: 0 0 16px; }
 .tl-head { display: flex; gap: 16px; align-items: center; }
 .tl-head img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: #fff; flex-shrink: 0; }
 .tl-head img.contain { object-fit: contain; background: none; border-radius: 0; }
+.tl-head img.course { width: 112px; height: 112px; object-fit: contain; background: none; border-radius: 0; }
 .tl-badge { display: grid; place-items: center; width: 56px; height: 56px; flex-shrink: 0; border-radius: 16px; background: linear-gradient(135deg, var(--violet), var(--blue)); color: var(--bg); font: 900 19px/1 var(--head); }
 .tl-badge.gold { background: linear-gradient(135deg, var(--gold), #ff8f6b); }
 .tl-badge.blue { background: linear-gradient(135deg, var(--blue), var(--green)); font-size: 26px; }
@@ -261,6 +262,7 @@ p { margin: 0 0 16px; }
   .brand-name { display: none; }
   .section { padding: 70px 0; }
   .card, .contact { padding: 22px; }
+  .tl-head img.course, .facts-head img { width: 92px; height: 92px; }
   .facts dl div { grid-template-columns: 1fr; gap: 2px; }
   .orbit li { width: 44px; height: 44px; font-size: 16px; border-radius: 11px; }
   .hero { padding: 36px 0 60px; }
