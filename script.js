@@ -72,6 +72,49 @@
   const watch = (root = document) => $$('.reveal:not(.in)', root).forEach((el) => reveal.observe(el));
   watch();
 
+  // ---------------------------------------------------------------- row of design tools under the photo (decoration only)
+  // letters, full name, letter color, tile color. The order keeps similar colors apart; the last one is next to the first.
+  const TOOLS = [
+    ['Ps', 'Photoshop', '#31a8ff', '#001e36'], ['Ai', 'Illustrator', '#ff9a00', '#330000'], ['An', 'Animate', '#9999ff', '#00005b'], ['Kr', 'Krita', '#ff7ad9', '#2b1140'],
+    ['Cc', 'CapCut', '#ffffff', '#111111'], ['Br', 'Bridge', '#ffb84d', '#2b1a00'], ['Xd', 'Adobe XD', '#ff61f6', '#470137'], ['3d', '3ds Max', '#2ec4c4', '#062a2a'],
+    ['Af', 'Affinity', '#a7e92f', '#16240a'], ['Cs', 'Clip Studio Paint', '#d5dbe6', '#2b3140'], ['Fi', 'Figma', '#ff8571', '#1e1e1e'], ['Dw', 'Dreamweaver', '#4be32a', '#072401'],
+    ['Gi', 'GIMP', '#c9b799', '#2a241c'], ['Su', 'SketchUp', '#ff4d4f', '#2a0d0d'], ['Sb', 'Substance 3D', '#8ee36a', '#0c2410'], ['Rh', 'Rhino', '#c2c7cf', '#0d0f14'],
+    ['Zb', 'ZBrush', '#ff9466', '#2a1712'], ['Ca', 'Canva', '#22d3dc', '#2a1266'], ['Pc', 'Procreate', '#ff9ecb', '#151515'], ['Tb', 'Toon Boom', '#ffcc00', '#2a2200'],
+    ['Me', 'Media Encoder', '#b98cff', '#2a0a5e'], ['In', 'Inkscape', '#e6edf5', '#1b232e'], ['Cad', 'AutoCAD', '#ff4f79', '#2b0713'], ['Cd', 'CorelDRAW', '#35c26b', '#06281a'],
+    ['Ho', 'Houdini', '#ff7a1a', '#1a1a1a'], ['Ae', 'After Effects', '#cf96fd', '#1f0040'], ['Fr', 'Fresco', '#7fd8ff', '#04243a'], ['Bl', 'Blender', '#f5792a', '#1d2b3a'],
+    ['Fm', 'Filmora', '#4fd69c', '#0b2233'], ['Pr', 'Premiere Pro', '#a78bff', '#14004d'], ['Sk', 'Sketch', '#fdb300', '#3a2400'], ['C4', 'Cinema 4D', '#5b8cff', '#0a1440'],
+    ['Ac', 'Acrobat', '#ff5a4a', '#3a0a06'], ['Ma', 'Maya', '#5ce1e6', '#10303a'], ['Fc', 'Final Cut Pro', '#d7f205', '#1c1c22'], ['Ic', 'InCopy', '#ee6ad0', '#32002a'],
+    ['Lr', 'Lightroom', '#5cc4ff', '#00263d'], ['Dr', 'DaVinci Resolve', '#ffd98a', '#14202e'], ['Au', 'Audition', '#00e4bb', '#003a33'], ['Id', 'InDesign', '#ff3366', '#49021f'],
+  ];
+  const dial = $('.dial ul');
+  const dialName = $('.dial p');
+  let center = 0;
+  const tile = (i, at) => {
+    const [letters, , color, bg] = TOOLS[(i + TOOLS.length) % TOOLS.length];
+    const li = document.createElement('li');
+    li.textContent = letters;
+    li.dataset.at = at;
+    li.style.setProperty('--c', color);
+    li.style.setProperty('--bg', bg);
+    return li;
+  };
+  dial.replaceChildren(...[-2, -1, 0, 1, 2].map((at) => tile(at, at)));
+  const turnDial = () => {
+    $$('[data-at="-3"]', dial).forEach((li) => li.remove()); // the tile that left on the last turn
+    dial.append(tile(center + 3, 3));
+    dial.lastChild.getBoundingClientRect(); // start the new tile from its hidden place
+    $$('li', dial).forEach((li) => (li.dataset.at = li.dataset.at - 1));
+    center = (center + 1) % TOOLS.length;
+    dialName.textContent = TOOLS[center][1];
+  };
+  let dialTimer = 0;
+  const runDial = () => {
+    clearInterval(dialTimer);
+    if (!document.hidden) dialTimer = setInterval(turnDial, 7000);
+  };
+  document.addEventListener('visibilitychange', runDial); // no turns while the tab is hidden
+  runDial();
+
   // ---------------------------------------------------------------- stats count up once they are seen
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const counter = new IntersectionObserver((entries) => {
