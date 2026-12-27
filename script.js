@@ -201,43 +201,27 @@
   draw();
 
   // ---------------------------------------------------------------- video projects (reels, motorcycle, refrigeration, electronics)
-  // The web version (scripts/portfolio-build.py) removes the whole section when no video has an online link.
+  // One card per series; opening it goes through all its videos. The web version (scripts/portfolio-build.py) has no video
+  // files: a video with an online link plays, any other one shows its picture. The build can also remove the whole section.
   if ($('#videos')) initVideos();
   function initVideos() {
     const videos = window.VIDEOS || [];
     const vOrder = ['All', 'Reels', 'Motorcycle', 'Refrigeration', 'Electronics'];
-    const vRank = {Electronics: 0, Refrigeration: 1, Motorcycle: 2, Reels: 3}; // "All" shows the few long explainers before the 63 reels
     const vAbout = videos.reduce((m, v) => ((m[v.group] = v.about), m), {});
     const vCounts = videos.reduce((m, v) => ((m[v.group] = (m[v.group] || 0) + 1), m), {});
     const vFilters = $('#video-filters');
     const vGrid = $('#video-grid');
     const vAboutEl = $('#video-about');
     let vGroup = 'All';
-    let vAll = false; // false: only the first full rows, true: every video in the group
-    // Wide (16:9) cards take two columns, so the first page is counted in grid cells and always ends on a full row.
-    const firstPage = (list) => {
-      const cols = getComputedStyle(vGrid).gridTemplateColumns.split(' ').length || 1;
-      const cells = Math.max(12, cols * 3);
-      let used = 0;
-      let n = 0;
-      for (const v of list) {
-        const w = v.vertical || cols < 2 ? 1 : 2;
-        if (used + w > cells) break;
-        used += w;
-        n++;
-      }
-      return n;
-    };
     $$('[data-video-total]').forEach((el) => {
       el.textContent = videos.length;
       if (el.dataset.count) el.dataset.count = videos.length;
     });
     const clock = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-    const vVisible = () =>
-      videos
-        .map((v, i) => ({...v, i}))
-        .filter((v) => vGroup === 'All' || v.group === vGroup)
-        .sort((a, b) => (vGroup === 'All' ? vRank[a.group] - vRank[b.group] : 0) || a.i - b.i);
+    const vSeries = [...new Set(videos.map((v) => v.series))].map((name) => {
+      const list = videos.filter((v) => v.series === name);
+      return {name, list, group: list[0].group, cover: list[0], playable: list.some((v) => v.src || v.youtube)};
+    });
 
     vOrder.forEach((g) => {
       if (g !== 'All' && !vCounts[g]) return;
@@ -247,7 +231,6 @@
       b.setAttribute('aria-pressed', String(g === vGroup));
       b.addEventListener('click', () => {
         vGroup = g;
-        vAll = false;
         $$('button', vFilters).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         vDraw();
         b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'});
@@ -257,50 +240,29 @@
     });
 
     function vDraw() {
-      const list = vVisible();
-      const vShown = vAll ? list.length : firstPage(list);
+      const list = vSeries.filter((s) => vGroup === 'All' || s.group === vGroup);
       vAboutEl.textContent = vGroup === 'All' ? '' : vAbout[vGroup] || '';
       vGrid.innerHTML = list
-        .slice(0, vShown)
-        .map(
-          (v, i) => `<button class="vcard reveal${v.vertical ? '' : ' wide'}" type="button" data-i="${i}" aria-label="Play ${esc(v.title)} (${clock(v.seconds)})">
-            <div class="vthumb">${v.vertical ? '' : `<span class="vblur" style="background-image:url('${esc(v.img)}')"></span>`}
-              <img loading="lazy" src="${esc(v.img)}" alt="" />
-              ${v.posted ? '<span class="vposted">Posted</span>' : ''}<span class="vplay" aria-hidden="true">▶</span><span class="vtime">${clock(v.seconds)}</span>
+        .map(({name, list: vids, group: g, cover, playable}, i) => {
+          const amount = vids.length > 1 ? `${vids.length} videos` : clock(cover.seconds);
+          return `<button class="vcard reveal${cover.vertical ? '' : ' wide'}" type="button" data-i="${i}" aria-label="${playable ? 'Play' : 'View'} ${esc(name)} (${amount})">
+            <div class="vthumb">${cover.vertical ? '' : `<span class="vblur" style="background-image:url('${esc(cover.img)}')"></span>`}
+              <img loading="lazy" src="${esc(cover.img)}" alt="" />
+              ${playable ? '<span class="vplay" aria-hidden="true">▶</span>' : ''}<span class="vtime">${amount}</span>
             </div>
-            <div><small>${esc(v.group)}</small><strong>${esc(v.title)}</strong></div>
-          </button>`,
-        )
+            <div><small>${esc(g)}</small><strong>${esc(name)}</strong></div>
+          </button>`;
+        })
         .join('');
-      if (vGrid.nextElementSibling?.classList.contains('more')) vGrid.nextElementSibling.remove();
-      if (list.length > vShown) {
-        const more = document.createElement('button');
-        more.type = 'button';
-        more.className = 'btn btn-ghost more';
-        more.textContent = `Show all ${list.length} videos`;
-        more.addEventListener('click', () => {
-          const y = window.scrollY;
-          vAll = true;
-          vDraw();
-          window.scrollTo(0, y);
-        });
-        vGrid.after(more);
-      }
       $$('.vcard', vGrid).forEach((b) =>
         b.addEventListener('click', () => {
-          const items = vVisible().map((v) => ({video: v.src, youtube: v.youtube, vertical: v.vertical, src: v.img, caption: `${v.group} · ${v.title}`}));
-          openBox(items, Number(b.dataset.i));
+          const s = list[Number(b.dataset.i)];
+          openBox(s.list.map((v) => ({video: v.src, youtube: v.youtube, vertical: v.vertical, src: v.img, caption: `${s.name} · ${v.title}`})), 0);
         }),
       );
       watch(vGrid);
     }
     vDraw();
-    let vCols = 0;
-    window.addEventListener('resize', () => {
-      const c = getComputedStyle(vGrid).gridTemplateColumns.split(' ').length;
-      if (c !== vCols && !vAll) vDraw();
-      vCols = c;
-    });
   }
 
   // ---------------------------------------------------------------- lightbox (pictures and videos)
