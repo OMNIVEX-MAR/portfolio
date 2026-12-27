@@ -38,6 +38,7 @@
       <a href="#experience">Experience</a>
       <a href="#skills">Skills</a>
       <a href="#courses">Courses</a>
+      <a href="#videos">Videos</a>
       <a href="#design">Design</a>
       <a href="#apps">Apps</a>
       <a class="menu-cta" href="#contact">Contact</a>
@@ -57,10 +58,11 @@
           <a class="btn btn-primary" href="#courses">View my work</a>
           <a class="btn btn-ghost" href="mailto:marjavieroliverosjr@gmail.com">Email me</a>
         </div>
-        <dl class="stats four">
+        <dl class="stats">
           <div><dt>Years in graphic design</dt><dd data-count="10">10</dd></div>
           <div><dt>Video lessons produced</dt><dd data-count="85">85</dd></div>
           <div><dt>Course series</dt><dd data-count="13">13</dd></div>
+          <div><dt>Reels and explainer videos</dt><dd data-count="96" data-video-total>96</dd></div>
           <div><dt>Classroom apps and projects</dt><dd data-count="8">8</dd></div>
         </dl>
       </div>
@@ -193,9 +195,22 @@
     </div>
   </section>
 
+  
+  <!-- VIDEO PROJECTS (list in assets/videos.js) -->
+  <section class="section" id="videos">
+    <div class="wrap">
+      <p class="kicker reveal">Video projects</p>
+      <h2 class="reveal">Reels and explainer videos</h2>
+      <p class="sub reveal"><span data-video-total>96</span> finished videos I wrote, designed, voiced and rendered in Remotion: short vertical reels on tech, AI, science, history, the human body and the mind, plus explainers on motorcycles, refrigeration and electronics. Tap a series to see a frame from each video.</p>
+      <div class="filters reveal" id="video-filters" role="toolbar" aria-label="Filter videos"></div>
+      <p class="vabout" id="video-about" aria-live="polite"></p>
+      <div class="vgrid" id="video-grid"></div>
+    </div>
+  </section>
+  
 
   <!-- DESIGN -->
-  <section class="section" id="design">
+  <section class="section alt" id="design">
     <div class="wrap">
       <p class="kicker reveal">Featured design project</p>
       <h2 class="reveal">Sol Café · a complete brand identity</h2>
@@ -215,7 +230,7 @@
   </section>
 
   <!-- APPS -->
-  <section class="section alt" id="apps">
+  <section class="section" id="apps">
     <div class="wrap">
       <p class="kicker reveal">Apps &amp; events</p>
       <h2 class="reveal">Apps and projects for the classroom</h2>
@@ -314,6 +329,7 @@
 <nav class="dock" aria-label="Quick links">
   <a href="#about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7.5 8.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></svg><span>About</span></a>
   <a href="#courses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H4zM10 9l4.5 2.5L10 14zM8 20h8"/></svg><span>Courses</span></a>
+  <a href="#videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5ZM10.5 9.5l4 2.5-4 2.5z"/></svg><span>Videos</span></a>
   <a href="#design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.3-1.8-1.3-3.1 0-1 .8-1.7 1.8-1.7h2.2a4 4 0 0 0 4-4C20.5 6.6 16.7 3.5 12 3.5ZM7.5 12h0M9.5 8h0M14.5 8h0"/></svg><span>Design</span></a>
   <a href="#apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Apps</span></a>
   <a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17v12h-17zM3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span>Contact</span></a>
@@ -328,6 +344,7 @@
 </div>
 
 <script src="assets/works.js"></script>
+<script src="assets/videos.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
