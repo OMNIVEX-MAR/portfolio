@@ -201,36 +201,33 @@
   draw();
 
   // ---------------------------------------------------------------- video projects (reels, motorcycle, refrigeration, electronics)
-  // One card per series; opening it goes through all its videos. The web version (scripts/portfolio-build.py) has no video
-  // files: a video with an online link plays, any other one shows its picture. The build can also remove the whole section.
+  // One card per video, with a filter for each series. The web version (scripts/portfolio-build.py) has no video files: a video
+  // with an online link plays, any other one shows its picture and "Coming soon". The build can also remove the whole section.
   if ($('#videos')) initVideos();
   function initVideos() {
     const videos = window.VIDEOS || [];
-    const vOrder = ['All', 'Reels', 'Motorcycle', 'Refrigeration', 'Electronics'];
-    const vAbout = videos.reduce((m, v) => ((m[v.group] = v.about), m), {});
-    const vCounts = videos.reduce((m, v) => ((m[v.group] = (m[v.group] || 0) + 1), m), {});
+    const vCounts = videos.reduce((m, v) => ((m[v.series] = (m[v.series] || 0) + 1), m), {});
     const vFilters = $('#video-filters');
     const vGrid = $('#video-grid');
     const vAboutEl = $('#video-about');
-    let vGroup = 'All';
+    const vFirst = 18; // cards before "Show all"
+    let vPick = 'All';
+    let vShown = vFirst;
     $$('[data-video-total]').forEach((el) => {
       el.textContent = videos.length;
       if (el.dataset.count) el.dataset.count = videos.length;
     });
     const clock = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-    const vSeries = [...new Set(videos.map((v) => v.series))].map((name) => {
-      const list = videos.filter((v) => v.series === name);
-      return {name, list, group: list[0].group, cover: list[0], playable: list.some((v) => v.src || v.youtube)};
-    });
+    const playable = (v) => !!(v.src || v.youtube);
 
-    vOrder.forEach((g) => {
-      if (g !== 'All' && !vCounts[g]) return;
+    ['All', ...Object.keys(vCounts)].forEach((name) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.innerHTML = `${g}<span>${g === 'All' ? videos.length : vCounts[g]}</span>`;
-      b.setAttribute('aria-pressed', String(g === vGroup));
+      b.innerHTML = `${esc(name)}<span>${name === 'All' ? videos.length : vCounts[name]}</span>`;
+      b.setAttribute('aria-pressed', String(name === vPick));
       b.addEventListener('click', () => {
-        vGroup = g;
+        vPick = name;
+        vShown = vFirst;
         $$('button', vFilters).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         vDraw();
         b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'});
@@ -240,24 +237,37 @@
     });
 
     function vDraw() {
-      const list = vSeries.filter((s) => vGroup === 'All' || s.group === vGroup);
-      vAboutEl.textContent = vGroup === 'All' ? '' : vAbout[vGroup] || '';
+      const list = videos.filter((v) => vPick === 'All' || v.series === vPick);
+      vAboutEl.textContent = vPick === 'All' ? '' : list[0].about || '';
       vGrid.innerHTML = list
-        .map(({name, list: vids, group: g, cover, playable}, i) => {
-          const amount = vids.length > 1 ? `${vids.length} videos` : clock(cover.seconds);
-          return `<button class="vcard reveal${cover.vertical ? '' : ' wide'}" type="button" data-i="${i}" aria-label="${playable ? 'Play' : 'View'} ${esc(name)} (${amount})">
-            <div class="vthumb">${cover.vertical ? '' : `<span class="vblur" style="background-image:url('${esc(cover.img)}')"></span>`}
-              <img loading="lazy" src="${esc(cover.img)}" alt="" />
-              ${playable ? '<span class="vplay" aria-hidden="true">▶</span>' : ''}<span class="vtime">${amount}</span>
+        .slice(0, vShown)
+        .map(
+          (v, i) => `<button class="vcard reveal${v.vertical ? '' : ' wide'}" type="button" data-i="${i}" aria-label="${playable(v) ? 'Play' : 'Coming soon:'} ${esc(v.title)} (${clock(v.seconds)})">
+            <div class="vthumb">${v.vertical ? '' : `<span class="vblur" style="background-image:url('${esc(v.img)}')"></span>`}
+              <img loading="lazy" src="${esc(v.img)}" alt="" />
+              ${playable(v) ? '<span class="vplay" aria-hidden="true">▶</span>' : '<span class="vsoon">Coming soon</span>'}<span class="vtime">${clock(v.seconds)}</span>
             </div>
-            <div><small>${esc(g)}</small><strong>${esc(name)}</strong></div>
-          </button>`;
-        })
+            <div><small>${esc(v.series)}</small><strong>${esc(v.title)}</strong></div>
+          </button>`,
+        )
         .join('');
+      if (vGrid.nextElementSibling?.classList.contains('more')) vGrid.nextElementSibling.remove();
+      if (list.length > vShown) {
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'btn btn-ghost more';
+        more.textContent = `Show all ${list.length} videos`;
+        more.addEventListener('click', () => {
+          const y = window.scrollY;
+          vShown = list.length;
+          vDraw();
+          window.scrollTo(0, y);
+        });
+        vGrid.after(more);
+      }
       $$('.vcard', vGrid).forEach((b) =>
         b.addEventListener('click', () => {
-          const s = list[Number(b.dataset.i)];
-          openBox(s.list.map((v) => ({video: v.src, youtube: v.youtube, vertical: v.vertical, src: v.img, caption: `${s.name} · ${v.title}`})), 0);
+          openBox(list.map((v) => ({video: v.src, youtube: v.youtube, soon: !playable(v), vertical: v.vertical, src: v.img, caption: `${v.series} · ${v.title}`})), Number(b.dataset.i));
         }),
       );
       watch(vGrid);
@@ -307,7 +317,8 @@
   function show(i) {
     at = (i + items.length) % items.length;
     const it = items[at];
-    boxErr.hidden = true;
+    boxErr.hidden = !it.soon;
+    boxErr.textContent = it.soon ? 'Full video coming soon' : '';
     stopFrame();
     boxImg.src = it.src;
     boxImg.alt = it.caption;
